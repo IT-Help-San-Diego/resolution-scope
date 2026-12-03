@@ -143,7 +143,12 @@ fn tls_rpt_world(txt: &str) -> HashMap<(String, RecordType), Canned> {
         Canned::ok(vec![Record::from_rdata(
             n("_smtp._tls.apex.test"),
             3600,
-            RData::TXT(hickory_proto::rr::rdata::TXT::new(vec![txt.to_string()])),
+            RData::TXT(
+                hickory_proto::rr::rdata::TXT::try_new(
+                    vec![txt.to_string()].into_iter().map(|s| s.into_bytes()),
+                )
+                .unwrap(),
+            ),
         )]),
     );
     c
@@ -391,7 +396,14 @@ fn dkim_world(p_value: &str) -> HashMap<(String, RecordType), Canned> {
         Canned::ok(vec![Record::from_rdata(
             n("cc1._domainkey.apex.test"),
             3600,
-            RData::TXT(TXT::new(vec![format!("v=DKIM1; k=rsa; p={p_value}")])),
+            RData::TXT(
+                TXT::try_new(
+                    vec![format!("v=DKIM1; k=rsa; p={p_value}")]
+                        .into_iter()
+                        .map(|s| s.into_bytes()),
+                )
+                .unwrap(),
+            ),
         )]),
     );
     c

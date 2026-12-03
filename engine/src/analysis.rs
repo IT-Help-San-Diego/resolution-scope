@@ -4151,10 +4151,17 @@ mod tests {
     fn dkim_txt_chunks_collects_every_txt_string() {
         use hickory_proto::rr::rdata::TXT;
         use hickory_proto::rr::{RData, Record};
-        let txt = RData::TXT(TXT::new(vec![
-            "v=DKIM1; p=".to_string(),
-            "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQ".to_string(),
-        ]));
+        let txt = RData::TXT(
+            TXT::try_new(
+                vec![
+                    "v=DKIM1; p=".to_string(),
+                    "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQ".to_string(),
+                ]
+                .into_iter()
+                .map(|s| s.into_bytes()),
+            )
+            .unwrap(),
+        );
         let rec = Record::from_rdata(mx_name("sel._domainkey.example.com."), 300, txt);
         assert_eq!(
             dkim_txt_chunks(&[rec]),

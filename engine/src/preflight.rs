@@ -276,6 +276,11 @@ pub fn classify_err(e: &NetError) -> ControlOutcome {
             _ => ControlOutcome::NoRecords,
         },
         NetError::Dns(DnsError::Nsec { proof, .. }) => proof_outcome(*proof),
+        // hickory 0.26.4 surfaces a failed validation as an error rather than a
+        // Lookup carrying Proof::Bogus. A bogus answer is a measured outcome,
+        // not a transport failure — the preflight must still refuse with
+        // CannotValidate so a DO-stripping vantage is refused for what it is.
+        NetError::Dns(DnsError::DnssecBogus) => ControlOutcome::Bogus,
         NetError::Timeout => ControlOutcome::Timeout(e.to_string()),
         NetError::Io(_) | NetError::NoConnections => ControlOutcome::Transport {
             display: e.to_string(),
