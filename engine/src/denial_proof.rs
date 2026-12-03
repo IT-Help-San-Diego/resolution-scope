@@ -234,14 +234,17 @@ mod tests {
     }
 
     fn nsec3(types: &[RecordType]) -> Record {
-        let rdata = RData::DNSSEC(DNSSECRData::NSEC3(NSEC3::new(
-            Nsec3HashAlgorithm::SHA1,
-            false,
-            0,
-            vec![],
-            vec![0xAB; 20],
-            types.iter().copied(),
-        )));
+        let rdata = RData::DNSSEC(DNSSECRData::NSEC3(
+            NSEC3::try_new(
+                Nsec3HashAlgorithm::SHA1,
+                false,
+                0,
+                vec![],
+                vec![0xAB; 20],
+                types.iter().copied(),
+            )
+            .unwrap(),
+        ));
         Record::from_rdata(name("example.com."), 300, rdata)
     }
 

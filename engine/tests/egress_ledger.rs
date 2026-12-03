@@ -215,7 +215,14 @@ async fn mta_sts_fetch_attempt_is_observable_without_a_cert() {
         Canned::ok(vec![Record::from_rdata(
             Name::from_ascii("_mta-sts.example.test.").unwrap(),
             300,
-            RData::TXT(TXT::new(vec!["v=STSv1; id=1".to_string()])),
+            RData::TXT(
+                TXT::try_new(
+                    vec!["v=STSv1; id=1".to_string()]
+                        .into_iter()
+                        .map(|s| s.into_bytes()),
+                )
+                .unwrap(),
+            ),
         )]),
     );
     let stub = Stub::start_with(canned).await;
@@ -587,7 +594,14 @@ async fn fetch_failures_are_classified_by_layer() {
         Canned::ok(vec![Record::from_rdata(
             Name::from_ascii("_mta-sts.example.test.").unwrap(),
             300,
-            RData::TXT(TXT::new(vec!["v=STSv1; id=1".to_string()])),
+            RData::TXT(
+                TXT::try_new(
+                    vec!["v=STSv1; id=1".to_string()]
+                        .into_iter()
+                        .map(|s| s.into_bytes()),
+                )
+                .unwrap(),
+            ),
         )]),
     );
     canned.insert(
